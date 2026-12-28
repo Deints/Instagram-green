@@ -1,103 +1,43 @@
-# Disconnessi 🌱
+# Tornio
 
-**Un profilo Instagram che prende le frasi motivazionali più virali dei grandi imprenditori e le "disconnette": mostra cosa dicono davvero, chi paga il conto e che alternativa c'è.**
+Carichi le foto delle ceramiche, l'app fa il resto: le divide in post, scrive i testi e li pubblica su Instagram.
 
-La diagnosi di *Fight Club*, lo sguardo del *Pianeta Verde*.
+## Come si usa
 
-**Il profilo va in pilota automatico:** un agente scrive i post, verifica le citazioni, pubblica tre volte a settimana, risponde ai commenti e legge le statistiche. Usa solo l'API ufficiale di Instagram. Come funziona e cosa serve per attivarlo: [`docs/06-autopilota.md`](docs/06-autopilota.md).
+1. **Carica** fino a 20 foto. Se vuoi, aggiungi una nota (materiale, misure, prezzo).
+2. **Claude guarda le foto**, mette insieme quelle dello stesso pezzo e scrive testo e hashtag. Se gli manca un'informazione, la chiede: non inventa.
+3. **Approva**, correggi o fai riscrivere.
+4. **I post approvati escono da soli**, uno al giorno, nei giorni e all'ora scelti (all'inizio lunedì, mercoledì e venerdì verso le 18).
 
-![Le copertine dei primi 9 post](esempi/copertine.png)
+Nelle impostazioni puoi togliere il passaggio 3: i post vanno in programma da soli, tranne quelli su cui Claude ha un dubbio.
 
-## Come funziona un post
+## Metterla online
 
-1. **Slide 1, "come te la vendono":** la citazione in stile motivazionale (nero e oro). Chi segue quei contenuti si ferma.
-2. **Slide 2, "disconnessione":** la traduzione onesta, in una riga. Qui il post si ribalta.
-3. **Slide 3-5:** cosa dice davvero, un dato su chi paga il conto, lo sguardo di chi viene da un altro pianeta.
-4. **Slide 6:** una domanda per chi legge.
+Servono circa 30 minuti, una volta sola.
 
-![Un carosello completo](esempi/01-musk-40-ore.png)
+1. **Instagram.** L'account del ceramista deve essere *professionale* (Creator o Business). Su [developers.facebook.com](https://developers.facebook.com) crea un'app di tipo Business, apri *Instagram → API setup with Instagram business login*, collega l'account e premi *Generate token*. Servono i permessi `instagram_business_basic` e `instagram_business_content_publish`.
+2. **Claude.** Crea una chiave su [platform.claude.com](https://platform.claude.com) e carica un po' di credito.
+3. **Vercel.** Importa questo repository, poi in *Storage* crea un archivio **Blob privato** e collegalo al progetto.
+4. **Variabili.** In *Settings → Environment Variables* inserisci quelle elencate in `.env.example`. Poi ripubblica.
+5. Apri il sito, entra con la password e compila le impostazioni: più cose sai dire del ceramista, migliori sono i testi.
 
-## Cosa c'è nel progetto
+Le chiavi vanno solo nelle variabili di Vercel, mai nel codice né in chat.
 
-| Cartella | Cosa trovi |
-|---|---|
-| [`docs/01-concept.md`](docs/01-concept.md) | L'idea, il tono, nome, bio, colori |
-| [`docs/02-format.md`](docs/02-format.md) | Le 7 "ricette" di post e reel che si ripetono |
-| [`docs/03-fonti.md`](docs/03-fonti.md) | Libri, idee e dati per argomentare |
-| [`docs/04-legale.md`](docs/04-legale.md) | Cosa puoi fare e cosa no (citazioni, foto, diffamazione) |
-| [`docs/05-piano-lancio.md`](docs/05-piano-lancio.md) | Il piano dei primi 90 giorni |
-| [`docs/06-autopilota.md`](docs/06-autopilota.md) | Il pilota automatico: cosa fa da solo, cosa fai tu, come fermarlo |
-| [`post/`](post/) | I post, uno per file, ognuno con il suo stato (bozza, pronto, pubblicato…) |
-| [`agente/`](agente/) | L'agente: istruzioni, regole per i commenti, script, diario, cose da fare per te |
-| [`contenuti/citazioni.csv`](contenuti/citazioni.csv) | Archivio delle citazioni, con stato della verifica e idee future |
-| [`generatore/`](generatore/) | Lo strumento che trasforma i post in immagini |
-| `pubblici/` | Le immagini JPEG che l'agente pubblica (create in automatico) |
-| `report/` | I report settimanali dell'agente |
+## Buono a sapersi
 
-## Da dove partire
+- La chiave di Instagram dura 60 giorni e si rinnova da sola. Se smette di funzionare, compare un avviso nell'app.
+- Instagram accetta foto tra 4:5 e 1,91:1. Quelle del telefono vengono rifilate appena; a quelle più strette si allunga lo sfondo, così il pezzo non viene mai tagliato.
+- Dalle foto si tolgono i metadati, compresa la posizione.
+- Se la connessione cade durante la pubblicazione, l'app chiede a Instagram se il post è uscito: non lo pubblica due volte.
+- Non fa: Reel, storie, risposte ai commenti.
 
-1. Leggi [`docs/01-concept.md`](docs/01-concept.md) (5 minuti).
-2. Scegli il nome dell'account e scrivilo in `generatore/config.json`.
-3. Crea il profilo e il token seguendo [`docs/06-autopilota.md`](docs/06-autopilota.md), poi di' a Claude "fatto".
-4. Da lì l'agente verifica le fonti, programma i post e parte.
+## Per chi sviluppa
 
-## Creare le immagini
-
-Serve [Node.js](https://nodejs.org) (versione 18 o più recente). La prima volta:
-
-```bash
+```
 npm install
+cp .env.example .env   # e compilalo
+npm run dev            # http://localhost:3000
+npm test               # finto Instagram e finto Claude, nessun account vero
 ```
 
-```bash
-npx playwright install chromium
-```
-
-Poi, ogni volta che vuoi creare le immagini:
-
-```bash
-npm run render
-```
-
-Trovi le slide in `output/<nome-post>/` (`01.png`, `02.png`, … più `didascalia.txt` da copiare su Instagram). Per creare un solo post: `npm run render -- 03`.
-
-## Scrivere un nuovo post
-
-Copia un file in `post/` e cambia il testo. La struttura è semplice: ogni slide è separata da `---` e inizia con il suo tipo tra parentesi quadre.
-
-```text
-titolo: Il titolo (solo per te)
-autore: Chi l'ha detto
-fonte: Dove e quando
-verifica: cosa controllare prima di pubblicare
-hashtag: #mindset #burnout #disconnessi
----
-[citazione]
-La frase, così come gira online.
----
-[disconnessione]
-Traduzione onesta:
-
-**«La frase detta con sincerità.»**
----
-[testo] Titoletto della slide
-Il testo. Le parole tra **due asterischi** diventano verdi e in grassetto.
-fonte: se serve, compare in piccolo in basso
----
-[dato] Titoletto
-745.000
-La spiegazione del numero.
-fonte: da dove viene il numero
----
-[domanda]
-La domanda per chi legge.
----
-[didascalia]
-Il testo da incollare sotto il post (non diventa una slide).
-```
-
-Il testo si adatta da solo allo spazio. Se è troppo lungo, il generatore te lo dice.
-
----
-
-I font inclusi (Inter, Source Serif 4, JetBrains Mono) sono liberi con licenza SIL Open Font License: vedi `generatore/font/`.
+Dal computer si può provare tutto tranne la pubblicazione: Instagram deve poter scaricare le foto da un indirizzo pubblico.

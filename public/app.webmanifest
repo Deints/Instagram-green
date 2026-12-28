@@ -1,0 +1,1 @@
+{ "name": "Tornio", "short_name": "Tornio", "start_url": "/", "display": "standalone", "background_color": "#16349c", "theme_color": "#16349c", "icons": [{ "src": "/icona-180.png", "sizes": "180x180", "type": "image/png" }, { "src": "/icona-512.png", "sizes": "512x512", "type": "image/png" }] }

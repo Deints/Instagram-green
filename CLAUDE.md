@@ -1,12 +1,13 @@
-# Disconnessi
+# Tornio
 
-Profilo Instagram che "disconnette" le frasi motivazionali dei grandi imprenditori: mostra cosa dicono davvero, chi paga il conto e che alternativa c'è. Tutto in italiano.
+App web per un ceramista: carica le foto, Claude scrive i testi, i post escono su Instagram da soli. Tutto in italiano, codice compreso.
 
-- Concept, voce, format, fonti, regole legali: `docs/`
-- Post (uno per file, con il loro stato): `post/`
-- Generatore di immagini: `generatore/render.js` (`--pubblica` crea i JPEG in `pubblici/`)
-- Agente (pubblicazione, commenti, statistiche): `agente/`
+- `api/index.js` → `src/app.js`: tutte le richieste. `public/`: la pagina, senza framework né build.
+- `src/testi.js`: istruzioni per Claude. `src/pubblica.js`: pubblicazione e orologio (ogni ora, da `vercel.json`).
+- `src/archivio.js`: un solo `stato.json` più le foto. Si modifica solo con `aggiorna()`.
 
-**Se sei in una sessione automatica dell'agente, segui `agente/ISTRUZIONI.md`.** In particolare: controlla l'interruttore in `agente/stato.json`, non pubblicare mai citazioni non verificate, scrivi nel diario e fai push alla fine.
-
-Prima di modificare gli script esegui `npm test`, che fa una prova completa contro un finto Instagram, senza toccare l'account vero.
+Regole:
+- Un post non deve mai uscire due volte: non riprovare `media_publish` alla cieca, chiedi lo stato del contenitore.
+- I testi non inventano fatti sui pezzi.
+- Il repository è pubblico: niente chiavi, foto o dati del ceramista.
+- Dopo ogni modifica: `npm test`.

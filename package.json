@@ -1,13 +1,19 @@
 {
-  "name": "instagram-green",
+  "name": "tornio",
   "private": true,
-  "description": "Disconnessi: generatore di caroselli e agente che gestisce il profilo Instagram",
+  "type": "module",
+  "description": "Carichi le foto delle ceramiche, l'app scrive i testi e pubblica su Instagram",
   "scripts": {
-    "render": "node generatore/render.js",
-    "test": "node agente/test/prova.js",
-    "controlla": "node agente/controlla.js"
+    "dev": "node --env-file-if-exists=.env locale.js",
+    "test": "node --test"
   },
-  "devDependencies": {
-    "playwright": "^1.63.0"
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@vercel/blob": "^3.0.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
   }
 }

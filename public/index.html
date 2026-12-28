@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Tornio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16349c">
+<link rel="icon" href="/icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icona-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="stylesheet" href="/stile.css">
+</head>
+<body>
+<header class="fascia testata">
+  <b>Tornio</b>
+  <button id="apri-impostazioni" class="chiaro" hidden>Impostazioni</button>
+</header>
+
+<main id="ingresso" class="fascia" hidden>
+  <form id="modulo-ingresso">
+    <h1>Entra</h1>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button class="pieno">Entra</button>
+  </form>
+</main>
+
+<main id="bottega" hidden>
+  <section class="fascia smalto">
+    <form id="modulo-carica">
+      <h1>Carica le foto, al resto penso io</h1>
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp" multiple class="invisibile">
+      <label for="file" class="scegli" id="scegli">Scegli le foto</label>
+      <div id="provini" class="provini"></div>
+      <div id="dettagli" hidden>
+        <label for="nota">Vuoi dirmi qualcosa? <small>Facoltativo</small></label>
+        <textarea id="nota" rows="3" maxlength="2000" placeholder="Per esempio: vaso in gres, smalto cenere, 22 cm. Le prime tre foto sono lo stesso pezzo."></textarea>
+        <button class="chiaro" id="prepara">Prepara i post</button>
+      </div>
+    </form>
+    <svg class="vaso" viewBox="0 0 200 260" aria-hidden="true">
+      <ellipse cx="100" cy="246" rx="92" ry="12" fill="#0d2374"/>
+      <path id="corpo" d="M72 22c4 26-4 42-24 66-26 32-26 92 10 150h84c36-58 36-118 10-150-20-24-28-40-24-66z" fill="#f7f9fc"/>
+      <path d="M128 22c-4 26 4 42 24 66 26 32 26 92-10 150h-30c40-58 40-118 16-150-16-24-22-40-20-66z" fill="#cfd9ee"/>
+      <path d="M41 98c-16 30-16 52-10 78 8 10 14-8 20 4s8 34 16 34 6-34 14-38 10 20 18 20 8-26 18-28 10 40 20 40 8-34 16-40 10 10 16 4c6-24 4-48-9-74-40 12-80 12-119 0z" fill="#5f86e8"/>
+      <ellipse cx="100" cy="22" rx="28" ry="7" fill="#9fb2dc"/>
+    </svg>
+  </section>
+  <p id="avviso" class="fascia avviso" role="alert" hidden></p>
+  <section class="fascia" id="sezione-bozze"><h2>Da approvare</h2><div id="bozze" class="griglia"></div></section>
+  <section class="fascia" id="sezione-coda"><h2>In programma</h2><div id="coda"></div></section>
+  <section class="fascia" id="sezione-usciti"><h2>Pubblicati</h2><div id="usciti" class="provini"></div></section>
+</main>
+
+<dialog id="impostazioni">
+  <form id="modulo-impostazioni">
+    <h2>Impostazioni</h2>
+    <p id="collegamento" class="tenue"></p>
+    <label class="riga"><input type="checkbox" id="attivo"> Pubblica i post in programma</label>
+    <label class="riga"><input type="checkbox" id="automatico"> Metti in programma da solo, senza chiedermi</label>
+    <p class="tenue">Se ho un dubbio su un post, te lo chiedo comunque.</p>
+    <fieldset><legend>Giorni</legend><div id="giorni" class="giorni"></div></fieldset>
+    <label for="ora">Ora</label>
+    <select id="ora"></select>
+    <label for="profilo">Chi è il ceramista</label>
+    <textarea id="profilo" rows="5" maxlength="3000" placeholder="Nome, dove lavora, che cosa fa, materiali e tecniche, come si compra, che tono usare."></textarea>
+    <label for="hashtag">Hashtag da mettere sempre</label>
+    <input id="hashtag" maxlength="200" placeholder="#nomebottega">
+    <div class="azioni"><button class="pieno">Salva</button><button type="button" id="chiudi-impostazioni">Chiudi</button></div>
+  </form>
+</dialog>
+
+<dialog id="domanda">
+  <form method="dialog">
+    <h2 id="domanda-titolo"></h2>
+    <p id="domanda-testo"></p>
+    <textarea id="domanda-risposta" rows="3" maxlength="1000" aria-labelledby="domanda-titolo"></textarea>
+    <div class="azioni"><button class="pieno" value="si" id="domanda-si"></button><button value="no">Annulla</button></div>
+  </form>
+</dialog>
+<p id="messaggio" role="status" popover="manual"></p>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
