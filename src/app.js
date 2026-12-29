@@ -4,10 +4,10 @@ import { aggiorna, archivioPronto, eliminaFoto, leggiFoto, leggiStato, salvaFoto
 import { prossimeDate } from './calendario.js';
 import { ErroreUtente } from './errori.js';
 import { componi, normalizza, perClaude, rapportoPost } from './foto.js';
-import { ErroreInstagram, profilo, tokenAttuale } from './instagram.js';
+import { ErroreInstagram, numeri, profilo, tokenAttuale } from './instagram.js';
 import { orologio, percorsoImmagine, pubblica } from './pubblica.js';
 import { creaCookie, immagineFirmata, passwordConfigurata, sessioneValida, uguali } from './sicurezza.js';
-import { MASSIMO_FOTO, preparaPost, riscrivi } from './testi.js';
+import { azioniCrescita, MASSIMO_FOTO, preparaPost, riscrivi } from './testi.js';
 
 const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const json = (dati, stato = 200, intestazioni = {}) =>
@@ -32,6 +32,7 @@ async function vista() {
   return {
     impostazioni: stato.impostazioni,
     avviso: stato.avviso,
+    crescita: stato.crescita ?? null,
     mancano: [
       !archivioPronto() && 'l’archivio (Vercel Blob)',
       !(process.env.ANTHROPIC_API_KEY && process.env.CLAUDE_MODEL) && 'Claude (ANTHROPIC_API_KEY e CLAUDE_MODEL)',
@@ -131,6 +132,27 @@ const rotte = [
   ['POST', new RegExp(`^/api/post/(${UUID})/pubblica$`), async (_r, [id]) => {
     if (!trova(await leggiStato(), id).testo) throw new ErroreUtente('Manca il testo.');
     await pubblica(id);
+    return vista();
+  }],
+
+  ['POST', /^\/api\/crescita$/, async () => {
+    const stato = await leggiStato();
+    // Senza numeri (Instagram non collegato o fermo) il piano si fa lo stesso.
+    const dati = process.env.IG_TOKEN ? await numeri(tokenAttuale(stato)).catch(() => null) : null;
+    const piano = await azioniCrescita(stato, dati);
+    await aggiorna((s) => {
+      s.crescita = { creato: new Date().toISOString(), iscritti: dati?.iscritti ?? null, osservazione: piano.osservazione, azioni: piano.azioni.map((a) => ({ ...a, fatta: false })) };
+    });
+    return vista();
+  }],
+
+  ['PATCH', /^\/api\/crescita$/, async (richiesta) => {
+    const { indice, fatta } = await richiesta.json();
+    await aggiorna((s) => {
+      const azione = Number.isInteger(indice) && s.crescita?.azioni[indice];
+      if (!azione) throw new ErroreUtente('Azione non trovata.', 404);
+      azione.fatta = fatta === true;
+    });
     return vista();
   }],
 

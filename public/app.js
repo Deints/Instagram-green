@@ -213,6 +213,20 @@ function rigaCoda(p, i) {
         bottone('Pubblica ora', (b) => pubblicaOra(b, p)))));
 }
 
+function rigaAzione(a, indice) {
+  const spunta = el('input', { type: 'checkbox', checked: a.fatta });
+  spunta.addEventListener('change', () => esegui(spunta, '', () => chiedi('PATCH', 'crescita', { indice, fatta: spunta.checked })));
+  const cerca = a.cerca?.replace(/^#/, '').trim();
+  return el('article', { className: 'azione' },
+    el('label', { className: 'riga' }, spunta, el('span', { textContent: a.titolo })),
+    el('p', { className: 'tenue', textContent: a.perche }),
+    a.testo && el('p', { className: 'chiedo', textContent: a.testo }),
+    (a.testo || cerca) && el('div', { className: 'azioni' },
+      a.testo && bottone('Copia il testo', () => navigator.clipboard.writeText(a.testo).then(() => avvisa('Copiato.'), () => avvisa('Non riesco a copiare: seleziona il testo.'))),
+      cerca && el('a', { className: 'link', href: `https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(cerca)}`, target: '_blank', rel: 'noopener', textContent: `Cerca “${cerca}”` })));
+}
+$('prepara-azioni').addEventListener('click', (e) => esegui(e.target, 'Preparo le azioni. Ci vuole circa un minuto…', () => chiedi('POST', 'crescita'), 'Fatto.'));
+
 function disegna() {
   $('ingresso').hidden = true;
   $('bottega').hidden = $('apri-impostazioni').hidden = false;
@@ -229,6 +243,10 @@ function disegna() {
     $(nome).replaceChildren(...elementi);
     $(`sezione-${nome}`).hidden = !elementi.length;
   }
+  const c = stato.crescita;
+  if (c) $('osservazione').textContent = [c.iscritti !== null && `${c.iscritti} iscritti.`, c.osservazione].filter(Boolean).join(' ');
+  $('azioni').replaceChildren(...(c?.azioni ?? []).map(rigaAzione));
+  $('prepara-azioni').textContent = c ? 'Preparane di nuove' : 'Prepara le azioni';
   mostraVaso();
   const avvisi = [stato.mancano.length && `Manca ancora da collegare: ${stato.mancano.join(', ')}.`, stato.avviso].filter(Boolean);
   $('avviso').textContent = avvisi.join(' ');

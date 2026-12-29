@@ -193,6 +193,21 @@ test('modifiche al post: riscrivi, togli foto, elimina, richieste non valide', a
   assert.equal((await chiama('PUT', 'impostazioni', { giorni: [], ora: 9 })).codice, 400);
 });
 
+test('piano di crescita: usa i numeri veri, si spunta, funziona anche senza Instagram', async () => {
+  claude.risposta = { osservazione: 'Il blu piace.', azioni: [{ titolo: 'Segui 5 ceramisti', perche: 'Sono affini', testo: null, cerca: 'gres' }] };
+  let r = await chiama('POST', 'crescita');
+  assert.equal(r.dati.crescita.iscritti, 120);
+  assert.match(claude.richieste[0].messages[0].content[0].text, /"mi_piace":31/);
+  r = await chiama('PATCH', 'crescita', { indice: 0, fatta: true });
+  assert.equal(r.dati.crescita.azioni[0].fatta, true);
+  assert.equal((await chiama('PATCH', 'crescita', { indice: 9, fatta: true })).codice, 404);
+  ig.guasto = 'token';
+  r = await chiama('POST', 'crescita');
+  assert.equal(r.codice, 200);
+  assert.equal(r.dati.crescita.iscritti, null);
+  assert.match(claude.richieste.at(-1).messages[0].content[0].text, /\[fatta\] Segui 5 ceramisti/);
+});
+
 test('salvataggi contemporanei: non se ne perde nessuno', async () => {
   await Promise.all(Array.from({ length: 4 }, (_, i) => aggiorna((s) => { s.post.push({ id: String(i), foto: [] }); })));
   assert.equal((await leggiStato()).post.length, 4);

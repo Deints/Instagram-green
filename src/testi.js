@@ -23,6 +23,15 @@ const Piano = z.object({
   })),
 });
 const Riscrittura = z.object(Testo);
+const Crescita = z.object({
+  osservazione: z.string().describe('Che cosa dicono i numeri, in una o due frasi'),
+  azioni: z.array(z.object({
+    titolo: z.string().describe('Che cosa fare, in una frase che comincia con un verbo'),
+    perche: z.string().describe('Perché aiuta, una frase'),
+    testo: z.string().nullable().describe('Testo pronto da copiare, oppure null'),
+    cerca: z.string().nullable().describe('Una parola o un hashtag senza # da cercare su Instagram, oppure null'),
+  })).describe('5 azioni'),
+});
 
 const ISTRUZIONI = `Curi il profilo Instagram di un ceramista. Scrivi i testi dei post a partire dalle sue foto.
 
@@ -41,14 +50,25 @@ Hashtag: da 3 a 5, specifici e davvero pertinenti, in italiano o in inglese.`;
 
 const ISTRUZIONI_GRUPPI = `Dividi le foto in post. Le foto dello stesso oggetto, o dello stesso momento di lavoro, stanno insieme in un unico post con la più bella per prima; oggetti diversi vanno in post diversi. Se le note dicono come dividerle, segui le note. Usa ogni foto una volta sola, con al massimo ${FOTO_PER_POST} foto per post.`;
 
-async function chiedi(formato, contenuto) {
+const ISTRUZIONI_CRESCITA = `Aiuti un ceramista a farsi conoscere su Instagram e a trovare nuovi iscritti davvero interessati. Prepara 5 azioni per questa settimana, che farà a mano, in circa un'ora in tutto.
+
+Scegli tra ciò che porta persone vere: seguire e commentare con attenzione profili affini (ceramisti, negozi di design, caffè e ristoranti, musei e fiere, clienti della zona), proporre una collaborazione, rispondere a chi commenta, raccontare un momento del lavoro in una storia, preparare un post che la gente salva o manda a un amico. Almeno due azioni devono riguardare chi seguire e dove cercarlo.
+
+- Parti dai numeri, se ci sono. Con pochi post di' che è presto per trarre conclusioni.
+- Non conosci i profili attivi oggi: non nominare account specifici, indica che cosa cercare nel campo "cerca" e come riconoscere un profilo adatto.
+- I testi pronti sono in prima persona, brevi, con uno spazio tra parentesi quadre dove va aggiunto un dettaglio personale. Sul ceramista usa solo fatti presenti nella presentazione o nei testi.
+- Niente segui-e-smetti-di-seguire, scambi di like, acquisto di iscritti, commenti tutti uguali o messaggi in serie: Instagram li punisce.
+
+Scrivi in italiano semplice.`;
+
+async function chiedi(formato, contenuto, istruzioni = ISTRUZIONI) {
   if (!process.env.ANTHROPIC_API_KEY || !process.env.CLAUDE_MODEL) throw new ErroreUtente('Claude non è ancora collegato: mancano ANTHROPIC_API_KEY o CLAUDE_MODEL.', 500);
   let r;
   try {
     r = await new Anthropic({ timeout: 240_000, maxRetries: 1 }).beta.messages.parse({
       model: process.env.CLAUDE_MODEL,
       max_tokens: 16000,
-      system: ISTRUZIONI,
+      system: istruzioni,
       messages: [{ role: 'user', content: contenuto }],
       output_config: { effort: 'medium', format: betaZodOutputFormat(formato) },
       // Se un filtro di sicurezza scatta per errore, risponde un modello di riserva.
@@ -130,3 +150,13 @@ export async function riscrivi(stato, post, immagini, richiesta) {
   ]);
   return componiTesto(r.testo, r.hashtag, stato.impostazioni.hashtag);
 }
+
+export const azioniCrescita = (stato, numeri) => chiedi(Crescita, [{
+  type: 'text',
+  text: [
+    contesto(stato),
+    numeri ? `<numeri>\n${JSON.stringify(numeri)}\n</numeri>` : 'I numeri del profilo non sono ancora disponibili.',
+    stato.crescita && `<azioni_precedenti>\n${stato.crescita.azioni.map((a) => `${a.fatta ? '[fatta]' : '[non fatta]'} ${a.titolo}`).join('\n')}\n</azioni_precedenti>`,
+    'Prepara le azioni di questa settimana.',
+  ].filter(Boolean).join('\n\n'),
+}], ISTRUZIONI_CRESCITA);

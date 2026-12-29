@@ -67,6 +67,16 @@ export async function rinnovaToken(stato, ora = Date.now()) {
 
 export const profilo = (token) => chiama(token, 'GET', 'me', { fields: 'user_id,username' });
 
+// Iscritti e reazioni agli ultimi post: servono per capire che cosa funziona.
+export async function numeri(token) {
+  const { user_id: igId, followers_count: iscritti } = await chiama(token, 'GET', 'me', { fields: 'user_id,followers_count' });
+  const { data = [] } = await chiama(token, 'GET', `${igId}/media`, { fields: 'caption,timestamp,like_count,comments_count', limit: 25 });
+  return {
+    iscritti: iscritti ?? null,
+    post: data.map((p) => ({ data: p.timestamp?.slice(0, 10), testo: (p.caption || '').slice(0, 300), mi_piace: p.like_count ?? null, commenti: p.comments_count ?? null })),
+  };
+}
+
 export const statoContenitore = async (token, id) =>
   (await chiama(token, 'GET', id, { fields: 'status_code' })).status_code;
 

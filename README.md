@@ -11,6 +11,10 @@ Carichi le foto delle ceramiche, l'app fa il resto: le divide in post, scrive i 
 
 Nelle impostazioni puoi togliere il passaggio 3: i post vanno in programma da soli, tranne quelli su cui Claude ha un dubbio.
 
+## Trovare nuovi iscritti
+
+In *Fatti trovare*, Claude guarda i numeri del profilo e prepara cinque azioni per la settimana: chi seguire e dove cercarlo, testi pronti per commenti e proposte. Le fai tu, a mano. L'app non segue nessuno in automatico: l'API ufficiale non lo permette e i programmi che lo fanno portano al blocco dell'account.
+
 ## Metterla online
 
 Servono circa 30 minuti, una volta sola.

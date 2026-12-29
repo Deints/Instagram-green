@@ -56,6 +56,12 @@ button:disabled{opacity:.55;cursor:default}
 .programma button{padding-inline:12px;font-size:15px}
 .programma .errore{color:var(--allerta)}
 
+#osservazione{max-width:65ch}
+.azione{border-top:1px solid var(--linea);padding:12px 0 16px;max-width:760px}
+.azione .riga{font-weight:600}.azione .tenue{margin-left:34px}.azione .chiedo{white-space:pre-line}
+.azione .riga:has(:checked) span{text-decoration:line-through;color:var(--tenue)}
+.link{display:inline-flex;align-items:center;min-height:44px;padding:9px 18px;border-radius:10px;border:1px solid var(--linea);color:inherit;font-weight:600;text-decoration:none}
+
 dialog{border:0;border-radius:16px;background:var(--fondo);color:inherit;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:24px;overflow:auto}
 dialog::backdrop{background:#0a1130b0}
 fieldset{border:0;padding:0;margin:0}

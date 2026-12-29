@@ -8,6 +8,7 @@ App web per un ceramista: carica le foto, Claude scrive i testi, i post escono s
 
 Regole:
 - Un post non deve mai uscire due volte: non riprovare `media_publish` alla cieca, chiedi lo stato del contenitore.
+- Niente follow, like o commenti automatici: violano le regole di Instagram. La crescita passa dalle azioni a mano di `azioniCrescita`.
 - I testi non inventano fatti sui pezzi.
 - Il repository è pubblico: niente chiavi, foto o dati del ceramista.
 - Dopo ogni modifica: `npm test`.

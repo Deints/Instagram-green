@@ -26,7 +26,8 @@ export async function fintoInstagram() {
     }
     ig.tokenVisti.add(req.headers.authorization);
     if (ig.guasto === 'token') return errore(190, 'Error validating access token');
-    if (a === 'me') return [200, { user_id: '99', username: 'ceramiche_prova' }];
+    if (a === 'me') return [200, { user_id: '99', username: 'ceramiche_prova', followers_count: 120 }];
+    if (b === 'media' && req.method === 'GET') return [200, { data: [{ caption: 'Vaso blu', timestamp: '2026-06-01T10:00:00+0000', like_count: 31, comments_count: 4 }] }];
     if (b === 'media') {
       if (ig.guasto === 'foto') return errore(36003, 'The aspect ratio is not supported.');
       // Come il vero Instagram, scarica subito l'immagine dal link pubblico.
